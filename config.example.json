@@ -1,0 +1,25 @@
+{
+    "api_base_url":        "https://apidata.accelpix.in",
+    "api_key":             "PUT-YOUR-ACCELPIX-API-KEY-HERE",
+
+    "symbols":             { "NIFTY-1": "NIFTY-I" },
+
+    "poll_interval_ms":    1000,
+    "http_timeout_ms":     5000,
+
+    "bar_interval_min":    1,
+    "backfill_days":       45,
+
+    "session_start":       "09:15",
+    "session_end":         "15:30",
+
+    "volume_mode":         "delta",
+
+    "feeder_enabled":      false,
+    "amibroker_formats_dir": "C:\\Program Files (x86)\\AmiBroker\\Formats",
+    "reconcile_closed_bars": true,
+
+    "out_dir":             "out",
+    "log_dir":             "logs",
+    "state_file":          "state.json"
+}

@@ -1,0 +1,14 @@
+# Real config holds the API key — never commit it
+config.json
+
+# Runtime artifacts
+out/
+logs/
+state.json
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+venv/
+.venv/
