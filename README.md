@@ -24,7 +24,7 @@ Accelpix API -> nqTicker gateway -> queue -> AmiBroker feed consumer (nqTicker)
 
 | Part | State |
 |---|---|
-| Plugin DLL | Built; tested against the feed simulator, not yet inside AmiBroker |
+| Plugin DLL | Built; verified inside AmiBroker 6.40 against the feed simulator, not yet against nqTicker or a live market |
 | AmiBroker feed consumer in nqTicker | Not written yet |
 | Database setup script | Not written yet |
 
