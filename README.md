@@ -32,7 +32,8 @@ Accelpix API -> nqTicker gateway -> queue -> AmiBroker feed consumer (nqTicker)
 
 **Bars.** A tick carries the last price and the day's cumulative volume. Bar
 volume is the change in that number. Bars are built only between 09:15 and
-15:30 IST, and only when the cumulative volume moves, so the stale quotes
+16:00 IST (closing-session trades arrive after the 15:30 close, as in the
+TrueData history), and only when the cumulative volume moves, so the stale quotes
 nqTicker receives before the open, after the close and on holidays never
 create or change a bar. All times are IST regardless of the machine's time zone.
 
@@ -63,7 +64,7 @@ replays, never individual ticks.
 
 ## Configuration
 
-None is needed. Defaults: feed at `127.0.0.1:9193`, AmiBroker ticker `NIFTY-I`
+None is needed. Defaults: feed at `127.0.0.1:9193`, AmiBroker ticker `NIFTY_I`
 fed from nqTicker symbol `NIFTY-1`. To change them, put `NqTicker.ini` next to
 the DLL in AmiBroker's `Plugins` folder; it is read when a database is loaded.
 
@@ -74,7 +75,7 @@ port=9193
 
 [symbols]
 ; AmiBroker ticker = nqTicker symbol
-NIFTY-I=NIFTY-1
+NIFTY_I=NIFTY-1
 ```
 
 ## Build

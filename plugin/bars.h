@@ -13,8 +13,12 @@ namespace nq {
 const int64_t MINUTE_MS = 60 * 1000;
 const int64_t DAY_MS = 24 * 60 * MINUTE_MS;
 const int64_t IST_OFFSET_MS = 330 * MINUTE_MS;
+// Bars are built only inside this window. Trading opens at 09:15; the end is
+// deliberately later than the 15:30 close because closing-session trades keep
+// arriving after it (TrueData history has bars up to 15:45). Inside the window
+// a bar still needs real volume, so quiet minutes produce nothing.
 const int SESSION_START_MIN = 9 * 60 + 15;   // 09:15 IST, first bar
-const int SESSION_END_MIN = 15 * 60 + 30;    // 15:30 IST, exclusive
+const int SESSION_END_MIN = 16 * 60;         // 16:00 IST, exclusive
 
 struct Civil {
     int year, month, day, hour, minute;

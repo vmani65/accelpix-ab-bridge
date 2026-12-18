@@ -35,9 +35,10 @@ static void testTime() {
     const nq::Civil c = nq::toIst(1797565500000LL);
     CHECK(c.year == 2026 && c.month == 12 && c.day == 18 && c.hour == 9 && c.minute == 15);
     CHECK(nq::inSession(ist(2026, 12, 18, 9, 15)));
-    CHECK(nq::inSession(ist(2026, 12, 18, 15, 29, 59)));
+    CHECK(nq::inSession(ist(2026, 12, 18, 15, 45)));
+    CHECK(nq::inSession(ist(2026, 12, 18, 15, 59, 59)));
     CHECK(!nq::inSession(ist(2026, 12, 18, 9, 14, 59)));
-    CHECK(!nq::inSession(ist(2026, 12, 18, 15, 30)));
+    CHECK(!nq::inSession(ist(2026, 12, 18, 16, 0)));
     CHECK(nq::istDayStart(ist(2026, 12, 18, 9, 15)) == ist(2026, 12, 18, 0, 0));
     // Leap day and year end survive the round trip.
     CHECK(nq::toIst(ist(2028, 2, 29, 10, 0)).day == 29);
@@ -87,11 +88,11 @@ static void testStaleQuoteBeforeOpen() {
 
 static void testOutsideSession() {
     nq::BarSeries s;
-    s.onTick(ist(2026, 12, 18, 15, 29, 50), 100.0, 1000, 1);
-    s.onTick(ist(2026, 12, 18, 15, 29, 55), 101.0, 1100, 1);
+    s.onTick(ist(2026, 12, 18, 15, 59, 50), 100.0, 1000, 1);
+    s.onTick(ist(2026, 12, 18, 15, 59, 55), 101.0, 1100, 1);
     CHECK(s.bars().size() == 1);
-    // Trades reported after the close change no bar.
-    CHECK(!s.onTick(ist(2026, 12, 18, 15, 30, 1), 102.0, 1200, 1));
+    // Volume reported after the window change no bar.
+    CHECK(!s.onTick(ist(2026, 12, 18, 16, 0, 1), 102.0, 1200, 1));
     CHECK(s.bars().size() == 1 && nearly(s.bars()[0].close, 101));
 }
 

@@ -119,7 +119,7 @@ int main(int argc, char** argv) {
             strcpy_s(lastStatus, status.szShortMessage);
         }
 
-        count = getQuotesEx("NIFTY-I", PERIODICITY_1MIN, count - 1, size, quotes.data(), nullptr);
+        count = getQuotesEx("NIFTY_I", PERIODICITY_1MIN, count - 1, size, quotes.data(), nullptr);
         if (count > 0 && (count != lastCount || std::memcmp(&quotes[count - 1], &lastShown, sizeof(Quotation)) != 0)) {
             if (count != lastCount) std::printf("bars: %d\n", count);
             lastShown = quotes[count - 1];

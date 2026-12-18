@@ -37,7 +37,7 @@ const int DEFAULT_PORT = 9193;
 const ULONGLONG TICKS_FLOWING_MS = 15000;
 
 struct Symbol {
-    std::string ticker;         // AmiBroker's name, e.g. NIFTY-I
+    std::string ticker;         // AmiBroker's name, e.g. NIFTY_I
     std::string feedSymbol;     // nqTicker's name, e.g. NIFTY-1
     nq::BarSeries series;
     int64_t dbLast = 0;         // last bar the database held when first asked; 0 = not asked yet
@@ -97,7 +97,7 @@ void loadConfig() {
     }
     if (g_symbols.empty()) {
         Symbol s;
-        s.ticker = "NIFTY-I";
+        s.ticker = "NIFTY_I";
         s.feedSymbol = "NIFTY-1";
         g_symbols.push_back(s);
     }
