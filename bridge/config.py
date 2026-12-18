@@ -30,7 +30,9 @@ class Config:
     session_start: time = time(9, 15)
     session_end: time = time(15, 30)
     volume_mode: str = "delta"           # "delta" (cumulative snapshots) | "per-bar"
+    skip_weekends: bool = True           # no polling on Sat/Sun
     feeder_enabled: bool = False
+    amibroker_database: str = ""         # only database the bridge may import into
     amibroker_formats_dir: str = r"C:\Program Files (x86)\AmiBroker\Formats"
     reconcile_closed_bars: bool = True
     out_dir: str = "out"
@@ -79,7 +81,9 @@ def load_config(path: str | Path = "config.json") -> Config:
         session_start=_parse_hhmm(raw.get("session_start", "09:15")),
         session_end=_parse_hhmm(raw.get("session_end", "15:30")),
         volume_mode=raw.get("volume_mode", "delta"),
+        skip_weekends=bool(raw.get("skip_weekends", True)),
         feeder_enabled=bool(raw.get("feeder_enabled", False)),
+        amibroker_database=str(raw.get("amibroker_database", "") or ""),
         amibroker_formats_dir=raw.get(
             "amibroker_formats_dir", r"C:\Program Files (x86)\AmiBroker\Formats"
         ),

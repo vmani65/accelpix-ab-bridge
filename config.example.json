@@ -12,10 +12,12 @@
 
     "session_start":       "09:15",
     "session_end":         "15:30",
+    "skip_weekends":       true,
 
     "volume_mode":         "delta",
 
     "feeder_enabled":      false,
+    "amibroker_database":  "C:\\AmiBroker\\Databases\\Accelpix",
     "amibroker_formats_dir": "C:\\Program Files (x86)\\AmiBroker\\Formats",
     "reconcile_closed_bars": true,
 

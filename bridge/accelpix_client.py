@@ -54,6 +54,15 @@ class HistoryBar:
     oi: int
 
 
+def describe_error(exc: BaseException) -> str:
+    """Short error text that is safe to log. requests' own messages embed the
+    full URL, which carries the API token."""
+    resp = getattr(exc, "response", None)
+    if resp is not None:
+        return f"HTTP {resp.status_code}"
+    return type(exc).__name__
+
+
 def _parse_exchange_time(q: dict) -> datetime | None:
     """Exchange timestamp from the `tradedate`/`tradetime` fields (IST wall
     clock, e.g. "20260716" / "13:44:15"). The `tm` field is NOT usable — the
@@ -113,9 +122,11 @@ class AccelpixClient:
         return self._fetch_bars(url, symbol)
 
     def intraday_range(self, symbol: str, start: datetime, end: datetime,
-                       resolution_min: int = 1) -> list[HistoryBar]:
+                       resolution_min: int = 1,
+                       timeout_s: float | None = None) -> list[HistoryBar]:
         """Intraday bars for a datetime range (used for today/gap-fill and
-        closed-bar reconciliation)."""
+        closed-bar reconciliation). `timeout_s` overrides the default history
+        timeout."""
         fmt = "%Y%m%d %H:%M:%S"
         url = (f"{self._base}/api/fda/rest/{urlquote(symbol, safe='')}/"
                f"{urlquote(start.strftime(fmt))}/{urlquote(end.strftime(fmt))}/"
