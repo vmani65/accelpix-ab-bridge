@@ -1,14 +1,6 @@
-# Real config holds the API key — never commit it
-config.json
+# Build output
+build/
 
-# Runtime artifacts
-out/
-logs/
-state.json
-
-# Python
+# Python cache from the test feed simulator
 __pycache__/
 *.pyc
-.pytest_cache/
-venv/
-.venv/
