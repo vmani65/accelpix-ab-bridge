@@ -31,6 +31,11 @@ int64_t fromAmiDate(DATE_TIME_INT date) {
     return fromIst(c);
 }
 
+// Year down to minute live in the upper half of a date. The lower half holds
+// seconds and flag bits, which other data sources set on their 1-minute bars,
+// so two quotes are the same minute when their upper halves match.
+static uint32_t minuteKey(DATE_TIME_INT date) { return static_cast<uint32_t>(date >> 32); }
+
 static Quotation toQuotation(const Bar& b) {
     Quotation q;
     q.DateTime.Date = toAmiDate(b.start);
@@ -50,10 +55,10 @@ int mergeBars(const std::vector<Bar>& bars, Quotation* quotes, int nLastValid, i
     if (bars.empty() || nSize <= 0 || quotes == nullptr) return count;
 
     // Quotes before `keep` are older than every bar and stay as they are.
-    const DATE_TIME_INT first = toAmiDate(bars.front().start);
+    const uint32_t first = minuteKey(toAmiDate(bars.front().start));
     const int keep = static_cast<int>(
         std::lower_bound(quotes, quotes + count, first,
-                         [](const Quotation& q, DATE_TIME_INT d) { return q.DateTime.Date < d; }) -
+                         [](const Quotation& q, uint32_t minute) { return minuteKey(q.DateTime.Date) < minute; }) -
         quotes);
 
     // Merge the remaining quotes with the bars; a bar wins over a quote of
@@ -67,11 +72,11 @@ int mergeBars(const std::vector<Bar>& bars, Quotation* quotes, int nLastValid, i
             merged.push_back(quotes[qi++]);
             continue;
         }
-        const DATE_TIME_INT barDate = toAmiDate(bars[bi].start);
-        if (qi < count && quotes[qi].DateTime.Date < barDate) {
+        const uint32_t barMinute = minuteKey(toAmiDate(bars[bi].start));
+        if (qi < count && minuteKey(quotes[qi].DateTime.Date) < barMinute) {
             merged.push_back(quotes[qi++]);
         } else {
-            if (qi < count && quotes[qi].DateTime.Date == barDate) ++qi;
+            while (qi < count && minuteKey(quotes[qi].DateTime.Date) == barMinute) ++qi;
             merged.push_back(toQuotation(bars[bi++]));
         }
     }

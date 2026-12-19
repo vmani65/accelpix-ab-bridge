@@ -228,6 +228,14 @@ static void testMerge() {
     gappy.push_back(bars[2]);
     Quotation g[8] = {quote(t0 + 2 * nq::MINUTE_MS, 9.0f)};
     CHECK(nq::mergeBars(gappy, g, 0, 8) == 3 && g[1].Price == 9.0f);
+
+    // TrueData's bars carry flag bits in the lower half of the date. Such a
+    // quote is still the same minute: it is replaced, not kept next to the bar.
+    Quotation other[8] = {quote(t0, 1.0f), quote(t0 + nq::MINUTE_MS, 2.0f)};
+    other[0].DateTime.Date |= 0x2a;
+    other[1].DateTime.Date |= 0x2a;
+    CHECK(nq::mergeBars(bars, other, 1, 8) == 4);
+    CHECK(other[0].Price == 1.0f && other[1].Price == 11.5f && other[2].Price == 12.5f);
 }
 
 static void testProtocol() {

@@ -24,9 +24,9 @@ Accelpix API -> nqTicker gateway -> queue -> AmiBroker feed consumer (nqTicker)
 
 | Part | State |
 |---|---|
-| Plugin DLL | Built; verified inside AmiBroker 6.40 against the feed simulator, not yet against nqTicker or a live market |
-| AmiBroker feed consumer in nqTicker | Not written yet |
-| Database setup script | Not written yet |
+| Plugin DLL | Built; verified inside AmiBroker 6.40 against nqTicker's feed replaying stored ticks, not yet against a live market |
+| AmiBroker feed consumer in nqTicker | Written (nqTicker branch `feature/ab-feed`), not deployed |
+| Parallel-run setup | `setup/parallel_instance.py` builds an isolated second AmiBroker at `C:\AmiBrokerNq` |
 
 ## How it behaves
 
@@ -103,6 +103,7 @@ runtime dependencies) and `build\host.exe`.
 | `tests/test_logic.cpp` | Tests for bars, merging and protocol; run by `build.bat` |
 | `tests/host.cpp` | Stand-in for AmiBroker that loads the DLL and drives it |
 | `tests/feed_sim.py` | Stand-in for nqTicker's feed with a simulated market clock |
+| `setup/parallel_instance.py` | Copies AmiBroker to `C:\AmiBrokerNq` with only this plugin, its own database and log-only formulas |
 
 ## Testing without AmiBroker or a live market
 
