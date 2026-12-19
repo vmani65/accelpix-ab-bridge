@@ -44,6 +44,7 @@ struct Symbol {
     int64_t sentSince = 0;      // earliest replay requested on this connection; 0 = none
     int64_t replayedSince = 0;  // earliest replay received in full; 0 = none
     int replayBars = 0;         // bars received in the replay in progress
+    bool unread = false;        // has bars AmiBroker has not collected yet
 };
 
 std::mutex g_lock;                      // guards g_symbols
@@ -130,10 +131,16 @@ void onFeedState(bool connected) {
 
 void onFeedLine(const std::string& line) {
     const nq::Message m = nq::parseLine(line);
-    if (m.type == nq::Message::Invalid || m.type == nq::Message::Heartbeat) return;
+    if (m.type == nq::Message::Invalid) return;
 
     bool refresh = false;
-    {
+    if (m.type == nq::Message::Heartbeat) {
+        // AmiBroker does not act on every refresh request. Whatever it has not
+        // collected yet is offered again with each heartbeat, so the last tick
+        // before a quiet spell is never left behind.
+        std::lock_guard<std::mutex> guard(g_lock);
+        for (const Symbol& s : g_symbols) refresh |= s.unread;
+    } else {
         std::lock_guard<std::mutex> guard(g_lock);
         Symbol* s = nullptr;
         for (Symbol& candidate : g_symbols) {
@@ -160,6 +167,7 @@ void onFeedLine(const std::string& line) {
         default:
             break;
         }
+        if (refresh) s->unread = true;
     }
     const HWND window = g_window;
     if (refresh && window != nullptr) PostMessage(window, WM_USER_STREAMING_UPDATE, 0, 0);
@@ -256,6 +264,7 @@ PLUGINAPI int GetQuotesEx(LPCTSTR pszTicker, int nPeriodicity, int nLastValid, i
     const bool gapFilled = s->replayedSince != 0 && s->replayedSince <= s->dbLast;
     if (!gapFilled) return nLastValid + 1;
 
+    s->unread = false;
     return nq::mergeBars(s->series.bars(), pQuotes, nLastValid, nSize);
 }
 
