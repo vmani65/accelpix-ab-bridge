@@ -52,6 +52,7 @@ std::vector<Symbol> g_symbols;
 nq::FeedClient g_client;
 std::atomic<HWND> g_window{nullptr};    // AmiBroker's main window
 std::atomic<ULONGLONG> g_lastTick{0};   // GetTickCount64 of the last tick that changed a bar
+std::atomic<bool> g_started{false};     // AmiBroker has finished starting up (it asked for the status)
 bool g_running = false;
 std::string g_host;
 int g_port = 0;
@@ -169,8 +170,12 @@ void onFeedLine(const std::string& line) {
         }
         if (refresh) s->unread = true;
     }
+    // A refresh request that reaches AmiBroker while it is still starting up
+    // makes its "waiting for the data plugin" window more likely to stay on
+    // screen. Bars that arrive that early stay marked unread and are offered
+    // with the next heartbeat.
     const HWND window = g_window;
-    if (refresh && window != nullptr) PostMessage(window, WM_USER_STREAMING_UPDATE, 0, 0);
+    if (refresh && g_started && window != nullptr) PostMessage(window, WM_USER_STREAMING_UPDATE, 0, 0);
 }
 
 void startFeed(HWND window) {
@@ -180,6 +185,7 @@ void startFeed(HWND window) {
         loadConfig();
     }
     g_window = window;
+    g_started = false;
     g_lastTick = 0;
     g_running = true;
     nq::log("Starting: feed %s:%d, %d symbol(s).", g_host.c_str(), g_port,
@@ -198,6 +204,7 @@ void stopFeed() {
 }
 
 int fillStatus(PluginStatus* status) {
+    g_started = true;
     const ULONGLONG last = g_lastTick;
     if (!g_client.connected()) {
         status->nStatusCode = 0x20000000;
